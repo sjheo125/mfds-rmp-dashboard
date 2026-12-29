@@ -20,8 +20,8 @@ Dashboards on Korea MFDS Risk Management Plans (RMP) and drug approvals, with FD
 ## 데이터 출처
 
 - 식품의약품안전처 의약품안전나라 (https://nedrug.mfds.go.kr)
-- 건강보험심사평가원 약제급여목록 및 급여상한금액표 (2026.10.1. 기준)
-- 미국 FDA REMS Public Dashboard (https://fis.fda.gov)
+- 건강보험심사평가원 약제급여목록 및 급여상한금액표 (2027.1.1. 기준)
+- 미국 FDA REMS@FDA (https://www.accessdata.fda.gov/scripts/cder/rems/)
 
 ## 유의사항
 
