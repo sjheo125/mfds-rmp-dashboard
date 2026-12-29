@@ -124,7 +124,7 @@ footer { text-align:center; padding:18px; font-size:10.5px; color:#aaa; }
   <!-- Charts Row 1 -->
   <div class="grid2">
     <div class="card"><h3>연도별 RMP 허가 건수 추이</h3><canvas id="c_yearly" height="200"></canvas></div>
-    <div class="card"><h3>재심사기간 분포</h3><canvas id="c_period" height="200"></canvas></div>
+    <div class="card"><h3>재심사기간 분포 <span style="font-weight:400;color:#888;font-size:11px">(2013~2026 허가 전체, 재심사 대상 258품목)</span></h3><canvas id="c_period" height="200"></canvas></div>
   </div>
 
   <!-- Charts Row 2 -->
@@ -136,7 +136,7 @@ footer { text-align:center; padding:18px; font-size:10.5px; color:#aaa; }
 
   <!-- Table -->
   <div class="tbl-card">
-    <h3>RMP 대상 품목 — 위해성 관리계획 전체 현황 (2021–2026)</h3>
+    <h3>RMP 대상 품목 — 위해성 관리계획 전체 현황 (2013–2026 허가)</h3>
     <div class="tbl-note"><b>표 구성</b> · 재심사 대상 <b>258건</b> + 2025년 이후 허가 품목 중 재심사 <b>해당사항 없음(규정변경)</b> 품목 <b>187건</b> = 총 <b>445건</b> <span>(상단 KPI·차트는 재심사 대상 258건 기준 · 위해성 항목 "-"는 식약처 RMP 요약서에 기재된 항목이 없다는 뜻)</span></div>
     <div class="fbar">
       <label>연도</label>
@@ -239,9 +239,9 @@ new Chart(document.getElementById('c_yearly'),{
 
 new Chart(document.getElementById('c_period'),{
   type:'doughnut',
-  data:{labels:Object.keys(PERIOD),datasets:[{data:Object.values(PERIOD),backgroundColor:[BLUE,GREEN,ORANGE],borderWidth:2}]},
+  data:{labels:Object.entries(PERIOD).map(([k,v])=>k+' ('+v+'건)'),datasets:[{data:Object.values(PERIOD),backgroundColor:[BLUE,GREEN,ORANGE],borderWidth:2}]},
   options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}},
-    tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw}건 (${(ctx.raw/258*100).toFixed(1)}%)`}}}}
+    tooltip:{callbacks:{label:ctx=>` ${Object.keys(PERIOD)[ctx.dataIndex]}: ${ctx.raw}건 (${(ctx.raw/258*100).toFixed(1)}%)`}}}}
 });
 
 const atcK=Object.keys(ATC_COUNTS).reverse(), atcV=Object.values(ATC_COUNTS).reverse();
@@ -333,6 +333,14 @@ function renderTable(){
   document.getElementById('tbl-count').textContent=`${filtered.length}건 표시 (전체 ${TABLE.length}건)`;
 }
 
+(function(){
+  const cnt={}; TABLE.forEach(r=>{ cnt[r.p]=(cnt[r.p]||0)+1; });
+  [...document.getElementById('f_per').options].forEach(o=>{
+    if(!o.value) return; const v=o.value;
+    if(!cnt[v]){ o.remove(); return; }
+    o.value=v; o.textContent=v+' ('+cnt[v]+'건)';
+  });
+})();
 renderTable();
 
 </script>

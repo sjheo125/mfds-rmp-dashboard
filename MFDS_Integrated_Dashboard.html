@@ -103,7 +103,7 @@ footer { text-align:center; padding:18px; font-size:10.5px; color:#aaa; }
   <div class="grid3">
     <div class="card"><h3>허가 유형 분포</h3><canvas id="c0_type" height="230"></canvas></div>
     <div class="card"><h3>급여 등재 현황 (재심사+RMP)</h3><canvas id="c0_reimb" height="230"></canvas></div>
-    <div class="card"><h3>재심사기간 분포</h3><canvas id="c0_period" height="230"></canvas></div>
+    <div class="card"><h3>재심사기간 분포 <span style="font-weight:400;color:#888;font-size:11px">(2021~2026 허가)</span></h3><canvas id="c0_period" height="230"></canvas></div>
   </div>
 </div>
 </div>
@@ -130,7 +130,7 @@ footer { text-align:center; padding:18px; font-size:10.5px; color:#aaa; }
     <div class="card"><h3>ATC 대분류 TOP 10</h3><canvas id="c2_atc" height="220"></canvas></div>
   </div>
   <div class="grid3">
-    <div class="card"><h3>재심사기간 분포</h3><canvas id="c2_period" height="230"></canvas></div>
+    <div class="card"><h3>재심사기간 분포 <span style="font-weight:400;color:#888;font-size:11px">(2021~2026 허가)</span></h3><canvas id="c2_period" height="230"></canvas></div>
     <div class="card"><h3>급여 등재 현황</h3><canvas id="c2_reimb" height="230"></canvas></div>
     <div class="card"><h3>위해성 항목 보유 건수</h3><canvas id="c2_risk" height="230"></canvas></div>
   </div>
@@ -224,11 +224,13 @@ function mkBar(id, labels, datasets, extra) {
   }, extra||{});
   new Chart(document.getElementById(id), { type:'bar', data:{labels,datasets}, options:opts });
 }
-function mkDoughnut(id, labels, data, colors) {
+function mkDoughnut(id, labels, data, colors, showCount) {
+  const sum = data.reduce((a,b)=>a+b,0);
+  const shown = showCount ? labels.map((l,i)=>l+' ('+data[i]+'건)') : labels;
   new Chart(document.getElementById(id), {
-    type:'doughnut', data:{labels, datasets:[{data, backgroundColor:colors, borderWidth:2}]},
+    type:'doughnut', data:{labels:shown, datasets:[{data, backgroundColor:colors, borderWidth:2}]},
     options:{ plugins:{ legend:{position:'bottom',labels:{font:{size:10.5}}},
-      tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw}건`}} } }
+      tooltip:{callbacks:{label:ctx=> showCount ? ` ${labels[ctx.dataIndex]}: ${ctx.raw}건 (${(ctx.raw/sum*100).toFixed(1)}%)` : ` ${ctx.label}: ${ctx.raw}건`}} } }
   });
 }
 function mkLine(id, labels, datasets) {
@@ -251,7 +253,7 @@ new Chart(document.getElementById('c0_rmp'), {
 mkDoughnut('c0_type', Object.keys(TYPE_C).filter(k=>k!=='기타'), Object.keys(TYPE_C).filter(k=>k!=='기타').map(k=>TYPE_C[k]),
   ['#1565c0','#2e7d32','#e65100','#6a1b9a','#00695c','#c62828']);
 mkDoughnut('c0_reimb', ['급여 등재','미등재'], [REIMB['급여'],REIMB['미등재']], ['#2e7d32','#e0e0e0']);
-mkDoughnut('c0_period', Object.keys(PERIOD), Object.values(PERIOD), ['#1565c0','#2e7d32','#e65100']);
+mkDoughnut('c0_period', Object.keys(PERIOD), Object.values(PERIOD), ['#1565c0','#2e7d32','#e65100'], true);
 
 // ── Page 1
 mkBar('c1_yr_cat', YEARS,
@@ -280,7 +282,7 @@ new Chart(document.getElementById('c2_atc'),{
   type:'bar', data:{labels:atcK, datasets:[{label:'품목수',data:atcV,backgroundColor:'rgba(57,73,171,.75)',borderRadius:4}]},
   options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{font:{size:10}}},y:{ticks:{font:{size:10}}}}}
 });
-mkDoughnut('c2_period', Object.keys(PERIOD), Object.values(PERIOD), ['#1565c0','#2e7d32','#e65100']);
+mkDoughnut('c2_period', Object.keys(PERIOD), Object.values(PERIOD), ['#1565c0','#2e7d32','#e65100'], true);
 mkDoughnut('c2_reimb', ['급여 등재','미등재'], [REIMB['급여'],REIMB['미등재']], ['#2e7d32','#e0e0e0']);
 const rd=[TABLE.filter(r=>r['규명된위해성']!=='-').length,TABLE.filter(r=>r['잠재적위해성']!=='-').length,TABLE.filter(r=>r['부족정보']!=='-').length];
 mkDoughnut('c2_rems', ['REMS 있음 (한미 병행관리)','REMS 없음'], [TABLE.filter(r=>r.rems_yn==='Y').length, TABLE.filter(r=>r.rems_yn!=='Y').length], ['#00838f','#e0e0e0']);
@@ -348,6 +350,14 @@ function renderTbl() {
   }
   document.getElementById('tbl-count').textContent=`${filtered.length}건 / 전체 ${TABLE.length}건`;
 }
+(function(){
+  const cnt={}; TABLE.forEach(r=>{ cnt[r['재심사기간']]=(cnt[r['재심사기간']]||0)+1; });
+  [...document.getElementById('f_period').options].forEach(o=>{
+    if(!o.value) return; const v=o.value;
+    if(!cnt[v]){ o.remove(); return; }
+    o.value=v; o.textContent=v+' ('+cnt[v]+'건)';
+  });
+})();
 renderTbl();
 
 </script>
